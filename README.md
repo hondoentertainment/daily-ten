@@ -1,10 +1,28 @@
-# Daily Tens — Supabase backend
+# Daily Tens
 
-Postgres schema, RLS, seed data, and Edge Functions for the Daily Tens rebuild.
+One list a day: name all ten. "The ten highest mountains", "the first ten Pixar films", "the ten events of the decathlon". Guess in any order, with five misses and first-letter hints.
+
+The game works on its own. The web app carries 40 lists that do not go out of date and picks one by date, with an archive, streaks and stats kept in the browser. If you connect the Supabase backend in this repo, its published puzzle replaces the built-in one and the **Leaderboard** and **Account** tabs appear.
+
+```bash
+npm install
+npm run dev        # play at the address Vite prints
+npm run test:unit  # game rules and the lists
+npm run test:e2e   # browser tests against a production build
+```
+
+| Where | What |
+|-------|------|
+| [`web/src/lib/puzzle-bank.ts`](web/src/lib/puzzle-bank.ts) | The lists. Add new ones at the end |
+| [`web/src/lib/game.ts`](web/src/lib/game.ts), [`match.ts`](web/src/lib/match.ts) | Rules, scoring and typo-tolerant matching |
+| [`web/src/app/`](web/src/app/) | Screens; `server.ts` holds everything that needs Supabase |
+| [`supabase/`](supabase/) | Schema, access rules and Edge Functions |
+
+## Documentation
 
 **Product spec and roadmap:** [docs/PRD.md](docs/PRD.md) (includes **`puzzle_payload` v1** for `daily_tens_v1`).  
 **GitHub + Vercel:** [docs/DEPLOY.md](docs/DEPLOY.md).  
-**Testing:** [docs/TESTING.md](docs/TESTING.md) — Vitest, Deno (`cors` + `ALLOWED_ORIGINS` allowlist tests), Playwright smoke + axe, optional **auth E2E** when `E2E_AUTH_*` + `VITE_*` are set before build; optional `npm run test:db` (pgTAP).  
+**Testing:** [docs/TESTING.md](docs/TESTING.md) — Vitest, Deno (`cors` + `ALLOWED_ORIGINS` allowlist tests), Playwright gameplay + axe, optional **auth E2E** when `E2E_AUTH_*` + `VITE_*` are set before build; optional `npm run test:db` (pgTAP).  
 **Quality scorecard & agents:** [docs/QUALITY_SCORECARD_AND_AGENTS.md](docs/QUALITY_SCORECARD_AND_AGENTS.md).  
 **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).  
 **HTTP API (human + machine):** [docs/API.md](docs/API.md) · [docs/openapi.yaml](docs/openapi.yaml).  
@@ -13,9 +31,9 @@ Postgres schema, RLS, seed data, and Edge Functions for the Daily Tens rebuild.
 ### Live
 
 - **Repository:** [github.com/hondoentertainment/daily-ten](https://github.com/hondoentertainment/daily-ten)
-- **Production site:** [daily-ten-orcin.vercel.app](https://daily-ten-orcin.vercel.app) — in Vercel set **`VITE_SUPABASE_URL`** and **`VITE_SUPABASE_ANON_KEY`**. **`VITE_SITE_URL`** is optional: Vercel production/preview builds auto-pick canonical/`og:url` from `VERCEL_PROJECT_PRODUCTION_URL` / `VERCEL_URL` when unset ([`web/vite.config.ts`](web/vite.config.ts)). Full go-live steps: **[docs/DEPLOY.md](docs/DEPLOY.md)** (checklist). Supabase: **Auth redirect URLs**, **`ALLOWED_ORIGINS`**, migrations, functions, published puzzle — [docs/SECURITY.md](docs/SECURITY.md).
+- **Production site:** [daily-ten-orcin.vercel.app](https://daily-ten-orcin.vercel.app) — to add accounts and the leaderboard, set **`VITE_SUPABASE_URL`** and **`VITE_SUPABASE_ANON_KEY`** in Vercel. **`VITE_SITE_URL`** is optional: Vercel production/preview builds auto-pick canonical/`og:url` from `VERCEL_PROJECT_PRODUCTION_URL` / `VERCEL_URL` when unset ([`web/vite.config.ts`](web/vite.config.ts)). Full go-live steps: **[docs/DEPLOY.md](docs/DEPLOY.md)** (checklist). Supabase: **Auth redirect URLs**, **`ALLOWED_ORIGINS`**, migrations, functions, published puzzle — [docs/SECURITY.md](docs/SECURITY.md).
 
-## Quick start
+## Backend setup (optional)
 
 1. Copy [`.env.example`](.env.example) (Supabase CLI / scripts) and [`web/.env.example`](web/.env.example) (`VITE_*` for the web app); fill in keys.
 2. `npm install`

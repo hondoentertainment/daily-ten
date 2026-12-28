@@ -7,7 +7,8 @@
   --dt-accent: #9dcbf0;
   --dt-link: #b8dafb;
   --dt-panel: rgba(255, 255, 255, 0.08);
-  --dt-danger: #ff8a80;
+  --dt-line: rgba(255, 255, 255, 0.22);
+  --dt-found: #1f5a41;
   --dt-space-sm: 0.5rem;
   --dt-space-md: 1rem;
   --dt-space-lg: 1.5rem;
@@ -24,5 +25,7 @@
     --dt-accent: #2c5282;
     --dt-link: #1a4480;
     --dt-panel: rgba(0, 0, 0, 0.06);
+    --dt-line: rgba(0, 0, 0, 0.25);
+    --dt-found: #cfe8d8;
   }
 }
