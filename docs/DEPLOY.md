@@ -103,7 +103,7 @@ Then redeploy functions: `npm run functions:deploy` (or Dashboard).
 
 ### 5. Verify
 
-- Open production URL → should load puzzle UI (not “Add environment variables…”).
+- Open production URL → should load today’s list, with **Leaderboard** and **Account** tabs. Without those tabs, the `VITE_SUPABASE_*` settings are missing from the build.
 - Sign in / sign up from production origin.
 - Submit an answer set → **Network** tab: `submit-result` returns **200** (not CORS or 429).
 - Optional: `npm run check:deploy` locally (see root `package.json`) after copying `web/.env` from Vercel values.
