@@ -4,13 +4,13 @@
 begin;
 select plan(8);
 
-select has_table('public', 'profiles');
-select has_table('public', 'puzzles');
-select has_table('public', 'game_results');
-select has_table('public', 'rate_limit_events');
+select has_table('public', 'profiles', 'profiles table exists');
+select has_table('public', 'puzzles', 'puzzles table exists');
+select has_table('public', 'game_results', 'game_results table exists');
+select has_table('public', 'rate_limit_events', 'rate_limit_events table exists');
 
-select has_column('public', 'puzzles', 'puzzle_payload');
-select has_column('public', 'game_results', 'score');
+select has_column('public', 'puzzles', 'puzzle_payload', 'puzzles.puzzle_payload column exists');
+select has_column('public', 'game_results', 'score', 'game_results.score column exists');
 
 select has_function('public', 'get_leaderboard', array['date']);
 
