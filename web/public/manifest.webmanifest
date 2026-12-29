@@ -1,7 +1,7 @@
 {
   "name": "Daily Tens",
   "short_name": "Daily Tens",
-  "description": "Daily trivia — one puzzle a day.",
+  "description": "One list a day. Name all ten.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0f1419",

@@ -14,6 +14,7 @@
 ## Web (Vitest)
 
 - Tests live next to code: `web/src/**/*.test.ts`.
+- Game rules and the lists: `web/src/lib/game.test.ts`; saved games and streaks: `web/src/lib/progress.test.ts`.
 - Pure UI helpers: [`web/src/lib/html.ts`](../web/src/lib/html.ts), [`web/src/lib/leaderboard-view.ts`](../web/src/lib/leaderboard-view.ts).
 
 ## Edge Functions (Deno)
@@ -25,7 +26,7 @@
 
 ## E2E (Playwright)
 
-- Specs in [`e2e/`](../e2e/): smoke (unconfigured shell) and **axe** (serious/critical a11y; color-contrast disabled until palette is audited end-to-end).
+- Specs in [`e2e/`](../e2e/): full games, resume, archive, stats and offline play without a server, and **axe** (serious/critical a11y, light and dark).
 - First run: `npx playwright install chromium` (or `npx playwright install` for all browsers).
 - `npm run test:e2e` runs `vite build` then `vite preview`; no Supabase env needed for default tests.
 - **Optional auth E2E:** set `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `E2E_AUTH_EMAIL`, and `E2E_AUTH_PASSWORD` in the environment **before** `npm run build` (so Vite embeds the URL/key) and run `npm run test:e2e`. [`e2e/authenticated.spec.ts`](../e2e/authenticated.spec.ts) is skipped when those are unset.
@@ -33,7 +34,7 @@
 ## PWA / install
 
 - [`web/public/manifest.webmanifest`](../web/public/manifest.webmanifest) includes **icons** under `web/public/icons/`.
-- [`web/public/sw.js`](../web/public/sw.js) — minimal **service worker** (production only): caches shell assets for faster repeat visits; API calls use the network. Registered from [`web/src/main.ts`](../web/src/main.ts) when `import.meta.env.PROD`.
+- [`web/public/sw.js`](../web/public/sw.js) — **service worker** (production only): pages are fetched from the network first and fall back to the saved copy offline; API calls always use the network. Registered from [`web/src/main.ts`](../web/src/main.ts) when `import.meta.env.PROD`.
 
 ## Database (pgTAP)
 
