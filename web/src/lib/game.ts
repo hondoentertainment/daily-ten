@@ -1,6 +1,6 @@
 import { dayNumber } from "./dates";
 import { findAnswer, normalize, type Answer } from "./match";
-import { PUZZLES, type Puzzle } from "./puzzle-bank";
+import { PUZZLES, ROTATIONS, type Puzzle } from "./puzzle-bank";
 
 export const MAX_MISSES = 5;
 
@@ -25,8 +25,9 @@ export function newGame(): GameState {
 }
 
 export function puzzleForDate(date: string): Puzzle {
-  const n = PUZZLES.length;
-  return PUZZLES[((dayNumber(date) % n) + n) % n]!;
+  const { from, size, start } = [...ROTATIONS].reverse().find((r) => r.from <= date) ?? ROTATIONS[0]!;
+  const step = start + dayNumber(date) - dayNumber(from);
+  return PUZZLES[((step % size) + size) % size]!;
 }
 
 export function missesLeft(state: GameState): number {
@@ -95,7 +96,7 @@ export function answersForServer(state: GameState, answers: Answer[]): string[] 
 export function shareLines(
   state: GameState,
   answers: Answer[],
-  date: string,
+  label: string,
   url: string,
 ): string {
   const row = answers.map((_, i) =>
@@ -103,7 +104,7 @@ export function shareLines(
   );
   const half = Math.ceil(row.length / 2);
   return [
-    `Daily Tens ${date}: ${state.found.length}/${answers.length}`,
+    `Daily Tens ${label}: ${state.found.length}/${answers.length}`,
     row.slice(0, half).join(""),
     row.slice(half).join(""),
     url,

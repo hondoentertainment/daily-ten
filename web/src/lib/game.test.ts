@@ -5,7 +5,7 @@ import {
   score, shareLines, useHint, type GameState,
 } from "./game";
 import { findAnswer, normalize } from "./match";
-import { PUZZLES } from "./puzzle-bank";
+import { PUZZLES, ROTATIONS } from "./puzzle-bank";
 import { gradeOrderedAnswers } from "./puzzle-grade";
 
 const puzzle = (id: string) => PUZZLES.find((p) => p.id === id)!;
@@ -45,9 +45,18 @@ describe("puzzle bank", () => {
 
 describe("daily pick", () => {
   it("shows every list once before repeating", () => {
-    const ids = PUZZLES.map((_, i) => puzzleForDate(addDays("2026-12-28", i)).id);
+    const { from } = ROTATIONS[ROTATIONS.length - 1]!;
+    const ids = PUZZLES.map((_, i) => puzzleForDate(addDays(from, i)).id);
     expect(new Set(ids).size).toBe(PUZZLES.length);
-    expect(puzzleForDate(addDays("2026-12-28", PUZZLES.length)).id).toBe(ids[0]);
+    expect(puzzleForDate(addDays(from, PUZZLES.length)).id).toBe(ids[0]);
+  });
+
+  it("keeps the lists that past dates have already shown", () => {
+    expect(puzzleForDate("2026-12-28").id).toBe(PUZZLES[15]!.id);
+    expect(puzzleForDate("2026-12-14").id).toBe(PUZZLES[1]!.id);
+    expect(puzzleForDate("2027-01-10").id).toBe(PUZZLES[28]!.id);
+    expect(puzzleForDate("2027-01-11").id).toBe(PUZZLES[40]!.id);
+    expect(ROTATIONS[ROTATIONS.length - 1]!.size).toBe(PUZZLES.length);
   });
 });
 
