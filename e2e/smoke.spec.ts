@@ -76,6 +76,9 @@ test.describe("Without a server", () => {
     await page.locator(".made").getByRole("button", { name: "Play" }).click();
     await expect(page.locator(".prompt")).toHaveText("<b>Our pets</b>");
     const link = page.url();
+    await page.getByRole("tab", { name: "Make a list" }).click();
+    await page.locator(".made").getByRole("button", { name: "Play" }).click();
+    await expect(page.locator(".prompt")).toHaveText("<b>Our pets</b>");
 
     const friend = await (await browser.newContext()).newPage();
     await friend.goto(`${link}&beat=2`);
@@ -91,6 +94,20 @@ test.describe("Without a server", () => {
     expect(new URL(friend.url()).hash).toBe("");
     await friend.getByRole("tab", { name: "Stats" }).click();
     await expect(friend.getByText("your stats will appear here")).toBeVisible();
+  });
+
+  test("a list can still be shared when the browser refuses storage", async ({ page }) => {
+    await page.addInitScript(() => {
+      Storage.prototype.setItem = () => {
+        throw new DOMException("full", "QuotaExceededError");
+      };
+    });
+    await page.goto("/");
+    await page.getByRole("tab", { name: "Make a list" }).click();
+    await page.getByLabel("Question or title").fill("Pets");
+    await page.getByLabel(/Answers, one on each line/).fill("Miso\nRex\nTom");
+    await page.getByRole("button", { name: "Make the link" }).click();
+    await expect(page.getByRole("button", { name: "Share link" })).toBeFocused();
   });
 
   test("finishing today's list shares a challenge that opens the same list", async ({ page, context }) => {

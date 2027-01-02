@@ -195,7 +195,10 @@ export async function boot(): Promise<void> {
       mountCreate(panel("create"), {
         announce,
         play: (code) => {
-          location.hash = `list=${code}`;
+          const hash = `#list=${code}`;
+          // Setting the same address again fires no event, so open it directly.
+          if (location.hash === hash) openHash();
+          else location.hash = hash;
         },
       });
     }
@@ -231,12 +234,13 @@ export async function boot(): Promise<void> {
 
   /** Set when the address bar holds a game that has not been opened yet. */
   let linkHash = location.hash;
-  window.addEventListener("hashchange", () => {
+  function openHash(): void {
     if (!parseGameLink(location.hash)) return;
     linkHash = location.hash;
     show("play");
     window.scrollTo(0, 0);
-  });
+  }
+  window.addEventListener("hashchange", openHash);
 
   show("play");
 }

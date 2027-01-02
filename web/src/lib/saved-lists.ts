@@ -14,27 +14,36 @@ function read(key: string): unknown {
   }
 }
 
-function write(key: string, value: unknown): void {
+function write(key: string, value: unknown): boolean {
   try {
     localStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch {
-    /* Storage can be refused or full. The link still works. */
+    return false;
   }
 }
 
-/** Lists made in this browser, newest first. */
-export function madeLists(): MadeList[] {
+/** Lists the browser refused to store. They stay shareable until the page closes. */
+let unsaved: MadeList[] = [];
+
+function storedLists(): MadeList[] {
   const raw = read(MADE_KEY);
   if (!Array.isArray(raw)) return [];
   return raw.filter((x): x is MadeList => typeof x?.code === "string" && typeof x?.title === "string");
 }
 
+/** Lists made in this browser, newest first. */
+export const madeLists = (): MadeList[] => [...unsaved, ...storedLists()];
+
 export function rememberList(list: MadeList): void {
-  write(MADE_KEY, [list, ...madeLists().filter((x) => x.code !== list.code)].slice(0, MAX_MADE));
+  const others = (lists: MadeList[]) => lists.filter((x) => x.code !== list.code);
+  unsaved = others(unsaved);
+  if (!write(MADE_KEY, [list, ...others(storedLists())].slice(0, MAX_MADE))) unsaved = [list, ...unsaved];
 }
 
 export function forgetList(code: string): void {
-  write(MADE_KEY, madeLists().filter((x) => x.code !== code));
+  unsaved = unsaved.filter((x) => x.code !== code);
+  write(MADE_KEY, storedLists().filter((x) => x.code !== code));
 }
 
 /** Player-made lists are saved apart from daily games, so they never touch streaks or stats. */
@@ -45,6 +54,6 @@ export function sharedStore(puzzleId: string): GameStore {
   };
   return {
     load: () => all()[puzzleId],
-    save: (game) => write(PLAYED_KEY, { ...all(), [puzzleId]: game }),
+    save: (game) => void write(PLAYED_KEY, { ...all(), [puzzleId]: game }),
   };
 }

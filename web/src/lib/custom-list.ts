@@ -9,6 +9,8 @@ const MAX_TITLE = 120;
 const MAX_BY = 30;
 const MAX_FORM = 60;
 const MAX_FORMS = 6;
+/** Longer links get cut off by some chat apps. */
+const MAX_CODE = 6000;
 
 export type CustomList = { title: string; by: string; answers: Answer[] };
 
@@ -42,6 +44,7 @@ export function listProblem(list: CustomList): string | null {
       owner.set(key, i);
     }
   }
+  if (encodeList(list).length > MAX_CODE) return "This list is too long to fit in a link. Use fewer or shorter spellings.";
   return null;
 }
 
@@ -54,7 +57,7 @@ export function encodeList({ title, by, answers }: CustomList): string {
 /** Links come from strangers, so anything that is not a playable list is refused. */
 export function decodeList(code: string): CustomList | null {
   try {
-    if (code.length > 8000) return null;
+    if (code.length > MAX_CODE) return null;
     const binary = atob(code.replace(/-/g, "+").replace(/_/g, "/"));
     const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
     const raw: unknown = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes));

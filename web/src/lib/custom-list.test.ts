@@ -34,6 +34,8 @@ describe("player-made lists", () => {
     expect(problem({ answers: parseAnswers("a\nb") })).toMatch(/at least 3/);
     expect(problem({ answers: parseAnswers("abcdefghijk".split("").join("\n")) })).toMatch(/You have 11/);
     expect(problem({ answers: parseAnswers("Rex\nthe rex\nTom") })).toMatch(/twice/);
+    const long = Array.from({ length: 10 }, (_, i) => Array.from({ length: 6 }, (_, j) => "é".repeat(56) + i + j).join(" / "));
+    expect(problem({ answers: parseAnswers(long.join("\n")) })).toMatch(/too long to fit/);
     expect(problem({ answers: parseAnswers("Rex\n🐈\nTom") })).toMatch(/can be typed/);
   });
 
