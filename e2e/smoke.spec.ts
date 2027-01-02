@@ -146,6 +146,15 @@ test.describe("Without a server", () => {
     await expect(page.getByText("A list from a friend")).toBeVisible();
     await page.goBack();
     await expect(page.getByRole("button", { name: "Make the link" })).toBeVisible();
+    await page.goForward();
+    await expect(page.getByText("A list from a friend")).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole("button", { name: "Make the link" })).toBeVisible();
+    await page.getByRole("tab", { name: "Today" }).click();
+    await page.evaluate(() => { location.hash = "#day=2027-01-19&beat=2"; });
+    await expect(page.getByText("Your friend found 2.")).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole("heading", { name: /January 20/ })).toBeVisible();
 
     await page.goto("about:blank");
     await page.goto("/#day=2027-01-20&beat=3");

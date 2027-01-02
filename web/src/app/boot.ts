@@ -194,12 +194,13 @@ export async function boot(): Promise<void> {
     if (tab === "play" && !openLink(parseGameLink(linkHash))) void drawToday();
     linkHash = "";
     if (tab === "play" && shownDate !== "link" && location.hash) history.replaceState(null, "", location.pathname);
+    // Remembered on the history entry, so Back from a linked game returns to this tab.
+    if (!location.hash) history.replaceState({ tab }, "");
     if (tab === "create" && !panel("create").innerHTML) {
       mountCreate(panel("create"), {
         announce,
         play: (code) => {
           const hash = `#list=${code}`;
-          backTo = "create";
           // Setting the same address again fires no event, so open it directly.
           if (location.hash === hash) openHash();
           else location.hash = hash;
@@ -241,12 +242,9 @@ export async function boot(): Promise<void> {
 
   /** Set when the address bar holds a game that has not been opened yet. */
   let linkHash = location.hash;
-  /** Where the browser's Back button leads from a game opened by link. */
-  let backTo: Tab = "play";
   function openHash(): void {
     if (!location.hash && shownDate === "link" && !panel("play").hidden) {
-      show(backTo);
-      backTo = "play";
+      show((history.state as { tab?: Tab } | null)?.tab ?? "play");
       return;
     }
     if (!parseGameLink(location.hash)) return;
