@@ -138,6 +138,10 @@ test.describe("Without a server", () => {
   test("Back leaves a linked game, and a challenge does not outlive its day", async ({ page }) => {
     await page.clock.setFixedTime(new Date("2027-01-20T12:00:00"));
     await page.goto("/");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#main")).toBeFocused();
+    expect(new URL(page.url()).hash).toBe("");
     await page.getByRole("tab", { name: "Make a list" }).click();
     await page.getByLabel("Question or title").fill("Pets");
     await page.getByLabel(/Answers, one on each line/).fill("Miso\nRex\nTom");

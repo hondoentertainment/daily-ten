@@ -182,6 +182,15 @@ export async function boot(): Promise<void> {
       : `<p class="muted">Finish today’s list and your stats will appear here.</p>`}`;
   }
 
+  /** Safari refuses more than about 100 of these in ten seconds; the page must carry on regardless. */
+  function setEntry(state: { tab: Tab } | null, url?: string): void {
+    try {
+      history.replaceState(state, "", url);
+    } catch {
+      // Back then returns to an earlier tab.
+    }
+  }
+
   function show(tab: Tab, focus = false): void {
     for (const t of TABS) {
       const button = root.querySelector<HTMLButtonElement>(`#tab-${t.id}`)!;
@@ -193,9 +202,9 @@ export async function boot(): Promise<void> {
     }
     if (tab === "play" && !openLink(parseGameLink(linkHash))) void drawToday();
     linkHash = "";
-    if (tab === "play" && shownDate !== "link" && location.hash) history.replaceState(null, "", location.pathname);
+    if (tab === "play" && shownDate !== "link" && location.hash) setEntry(null, location.pathname);
     // Remembered on the history entry, so Back from a linked game returns to this tab.
-    if (!location.hash) history.replaceState({ tab }, "");
+    if (!location.hash) setEntry({ tab });
     if (tab === "create" && !panel("create").innerHTML) {
       mountCreate(panel("create"), {
         announce,
@@ -219,6 +228,14 @@ export async function boot(): Promise<void> {
   }
   const mountLeaderboardPanel = () => mountLeaderboard(titled("leaderboard", "Leaderboard"), announce);
   const mountAccountPanel = () => mountAccount(titled("account", "Account"), announce);
+
+  // The address after the # is kept for games, so the skip link moves focus without changing it.
+  root.querySelector(".skip-link")!.addEventListener("click", (e) => {
+    e.preventDefault();
+    const main = root.querySelector<HTMLElement>("#main")!;
+    main.focus();
+    main.scrollIntoView();
+  });
 
   root.querySelectorAll<HTMLButtonElement>("[data-tab]").forEach((button, i) => {
     button.addEventListener("click", () => show(button.dataset.tab as Tab));
