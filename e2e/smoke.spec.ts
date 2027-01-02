@@ -135,6 +135,27 @@ test.describe("Without a server", () => {
     await expect(page.locator(".slot")).toHaveCount(10);
   });
 
+  test("Back leaves a linked game, and a challenge does not outlive its day", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2027-01-20T12:00:00"));
+    await page.goto("/");
+    await page.getByRole("tab", { name: "Make a list" }).click();
+    await page.getByLabel("Question or title").fill("Pets");
+    await page.getByLabel(/Answers, one on each line/).fill("Miso\nRex\nTom");
+    await page.getByRole("button", { name: "Make the link" }).click();
+    await page.getByRole("button", { name: "Play", exact: true }).click();
+    await expect(page.getByText("A list from a friend")).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole("button", { name: "Make the link" })).toBeVisible();
+
+    await page.goto("about:blank");
+    await page.goto("/#day=2027-01-20&beat=3");
+    await expect(page.getByText("Your friend found 3.")).toBeVisible();
+    await page.clock.setFixedTime(new Date("2027-01-21T12:00:00"));
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await expect(page.getByText("Your friend found 3.")).toBeHidden();
+    await expect(page.locator(".slot.open")).toHaveCount(10);
+  });
+
   test("fits a phone and works offline after one visit", async ({ page, context }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto("/");

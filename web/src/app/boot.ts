@@ -51,6 +51,8 @@ export async function boot(): Promise<void> {
 
   /** The date in the first tab, or "link" while it shows a game opened from a link. */
   let shownDate = "";
+  /** The date when a challenge for that day's list was opened, or "" for any other link. */
+  let challengeDay = "";
 
   async function drawToday(): Promise<void> {
     const date = currentDate();
@@ -92,6 +94,7 @@ export async function boot(): Promise<void> {
     const today = currentDate();
     const isToday = link.kind === "day" && link.date === today;
     shownDate = "link";
+    challengeDay = isToday ? today : "";
     const el = panel("play");
     const back = `<button type="button" class="btn btn-secondary" data-back>Go to today’s list</button>`;
     const closed = link.kind === "broken"
@@ -196,6 +199,7 @@ export async function boot(): Promise<void> {
         announce,
         play: (code) => {
           const hash = `#list=${code}`;
+          backTo = "create";
           // Setting the same address again fires no event, so open it directly.
           if (location.hash === hash) openHash();
           else location.hash = hash;
@@ -227,14 +231,24 @@ export async function boot(): Promise<void> {
 
   // A tab left open overnight picks up the new list when the player returns.
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && !panel("play").hidden && shownDate !== "link" && currentDate() !== shownDate) {
+    if (document.hidden || panel("play").hidden) return;
+    if (shownDate === "link") {
+      if (challengeDay && currentDate() !== challengeDay) show("play");
+    } else if (currentDate() !== shownDate) {
       void drawToday();
     }
   });
 
   /** Set when the address bar holds a game that has not been opened yet. */
   let linkHash = location.hash;
+  /** Where the browser's Back button leads from a game opened by link. */
+  let backTo: Tab = "play";
   function openHash(): void {
+    if (!location.hash && shownDate === "link" && !panel("play").hidden) {
+      show(backTo);
+      backTo = "play";
+      return;
+    }
     if (!parseGameLink(location.hash)) return;
     linkHash = location.hash;
     show("play");
