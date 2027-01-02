@@ -17,6 +17,8 @@ for (const colorScheme of ["dark", "light"] as const) {
     await expectAccessible(page);
     await page.getByRole("button", { name: "Show answers" }).click();
     await expectAccessible(page);
+    await page.getByRole("tab", { name: "Make a list" }).click();
+    await expectAccessible(page);
     await page.getByRole("tab", { name: "Archive" }).click();
     await expectAccessible(page);
     await page.getByRole("tab", { name: "Stats" }).click();

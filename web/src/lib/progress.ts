@@ -21,6 +21,17 @@ export type Stats = {
   spread: number[];
 };
 
+/** Where one game is kept between visits. */
+export type GameStore = {
+  load: () => SavedGame | undefined;
+  save: (game: SavedGame) => void;
+};
+
+export const dailyStore = (date: string): GameStore => ({
+  load: () => loadProgress()[date],
+  save: (game) => void saveGame(date, game),
+});
+
 const KEY = "daily-tens-progress-v1";
 
 function isSavedGame(g: unknown): g is SavedGame {

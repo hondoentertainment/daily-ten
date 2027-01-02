@@ -192,7 +192,8 @@ body {
   font-weight: 600;
 }
 
-.form-stack input {
+.form-stack input,
+.form-stack textarea {
   width: 100%;
   max-width: 100%;
   min-height: var(--dt-touch-min);
@@ -205,7 +206,8 @@ body {
   color: var(--dt-fg);
 }
 
-.form-stack input:focus-visible {
+.form-stack input:focus-visible,
+.form-stack textarea:focus-visible {
   outline: 2px solid var(--dt-accent);
   outline-offset: 2px;
 }
@@ -403,4 +405,51 @@ body {
   min-width: 2px;
   border-radius: 3px;
   background: var(--dt-accent);
+}
+
+.form-stack textarea {
+  line-height: 1.6;
+  margin-bottom: 0.25rem;
+  resize: vertical;
+}
+
+.form-stack .muted {
+  margin: 0 0 var(--dt-space-md);
+}
+
+.form-error {
+  min-height: 1.5em;
+  margin: 0 0 var(--dt-space-sm);
+  font-weight: 600;
+}
+
+.challenge {
+  padding: 0.6rem 0.9rem;
+  border-left: 4px solid var(--dt-accent);
+  background: var(--dt-panel);
+  font-weight: 600;
+}
+
+.made {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.made li {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--dt-line);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 30rem) {
+  .nav-tabs {
+    gap: 0.4rem;
+  }
+
+  .nav-tabs button {
+    padding-inline: 0.65rem;
+  }
 }

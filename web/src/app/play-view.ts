@@ -14,13 +14,20 @@ import {
   type GameState,
 } from "../lib/game";
 import { escapeHtml } from "../lib/html";
-import { loadProgress, saveGame, type SavedGame } from "../lib/progress";
+import { challengeResult } from "../lib/custom-list";
+import { type GameStore } from "../lib/progress";
 import type { Puzzle } from "../lib/puzzle-bank";
 import { shareText } from "../lib/share";
 
 export type PlayOptions = {
   puzzle: Puzzle;
-  date: string;
+  store: GameStore;
+  /** Names the puzzle in a shared result: its date or its title. */
+  label: string;
+  /** The link a friend should open, given the number this player found. */
+  link: (found: number) => string;
+  /** The number a friend found, when this game was opened from their challenge. */
+  beat?: number | null;
   /** True when this is today's puzzle, so it counts toward the streak. */
   onTheDay: boolean;
   announce: (message: string) => void;
@@ -29,7 +36,7 @@ export type PlayOptions = {
 };
 
 function resume(o: PlayOptions): GameState {
-  const saved = loadProgress()[o.date];
+  const saved = o.store.load();
   if (!saved || saved.puzzleId !== o.puzzle.id) return newGame();
   return { found: saved.found, wrong: saved.wrong, hinted: saved.hinted, gaveUp: saved.gaveUp };
 }
@@ -41,18 +48,17 @@ export function mountGame(mount: HTMLElement, o: PlayOptions): void {
   let message = "";
   let submitMessage = "";
   // Finishing later must not turn an archive game into a streak day, or the reverse.
-  const saved = loadProgress()[o.date];
+  const saved = o.store.load();
   const onTheDay = saved?.puzzleId === o.puzzle.id ? saved.onTheDay : o.onTheDay;
 
   function save(): void {
-    const game: SavedGame = {
+    o.store.save({
       ...state,
       puzzleId: o.puzzle.id,
       done: isOver(state, answers),
       total: answers.length,
       onTheDay,
-    };
-    saveGame(o.date, game);
+    });
   }
 
   function update(next: GameState, text: string): void {
@@ -96,9 +102,10 @@ export function mountGame(mount: HTMLElement, o: PlayOptions): void {
     const heading = isWon(state, answers) ? "Every one. Perfect!" : `You found ${n} of ${answers.length}`;
     return `<div class="panel result">
         <h3>${heading}</h3>
+        ${typeof o.beat === "number" ? `<p>${challengeResult(n, o.beat)}</p>` : ""}
         ${o.puzzle.note ? `<p class="muted">${escapeHtml(o.puzzle.note)}</p>` : ""}
         <div class="row">
-          <button type="button" class="btn" data-action="share">Share result</button>
+          <button type="button" class="btn" data-action="share">Challenge a friend</button>
           ${o.submit ? `<button type="button" class="btn btn-secondary" data-action="submit-score">Submit score of ${score(state, answers)}</button>` : ""}
         </div>
         <p class="muted" data-submit-message>${escapeHtml(submitMessage)}</p>
@@ -144,10 +151,10 @@ export function mountGame(mount: HTMLElement, o: PlayOptions): void {
     const shareBtn = mount.querySelector<HTMLButtonElement>('[data-action="share"]');
     shareBtn?.addEventListener("click", async () => {
       try {
-        const how = await shareText(shareLines(state, answers, o.date, `${location.origin}/`));
+        const how = await shareText(shareLines(state, answers, o.label, o.link(state.found.length)));
         if (how === "copied") {
           shareBtn.textContent = "Copied";
-          o.announce("Result copied.");
+          o.announce("Result and link copied.");
         }
       } catch {
         shareBtn.textContent = "Could not share";

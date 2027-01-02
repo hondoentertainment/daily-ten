@@ -2,7 +2,9 @@
 
 One list a day: name all ten. "The ten highest mountains", "the first ten Pixar films", "the ten events of the decathlon". Guess in any order, with five misses and first-letter hints.
 
-The game works on its own. The web app carries 40 lists that do not go out of date and picks one by date, with an archive, streaks and stats kept in the browser. If you connect the Supabase backend in this repo, its published puzzle replaces the built-in one and the **Leaderboard** and **Account** tabs appear.
+Players can also **make their own list** and send it as a link: the whole list is packed into the part of the address after the `#`, so there is no account, no database and nothing for the site to store or moderate. Finishing any list offers **Challenge a friend**, a link that opens the same list with a score to beat.
+
+The game works on its own. The web app carries 76 lists that do not go out of date and picks one by date, with an archive, streaks and stats kept in the browser. If you connect the Supabase backend in this repo, its published puzzle replaces the built-in one and the **Leaderboard** and **Account** tabs appear.
 
 ```bash
 npm install
@@ -13,7 +15,8 @@ npm run test:e2e   # browser tests against a production build
 
 | Where | What |
 |-------|------|
-| [`web/src/lib/puzzle-bank.ts`](web/src/lib/puzzle-bank.ts) | The lists. Add new ones at the end |
+| [`web/src/lib/puzzle-bank.ts`](web/src/lib/puzzle-bank.ts) | The lists, and `ROTATIONS`, which keeps past dates unchanged when lists are added |
+| [`web/src/lib/custom-list.ts`](web/src/lib/custom-list.ts) | Player-made lists and challenge links: checks, encoding and decoding |
 | [`web/src/lib/game.ts`](web/src/lib/game.ts), [`match.ts`](web/src/lib/match.ts) | Rules, scoring and typo-tolerant matching |
 | [`web/src/app/`](web/src/app/) | Screens; `server.ts` holds everything that needs Supabase |
 | [`supabase/`](supabase/) | Schema, access rules and Edge Functions |

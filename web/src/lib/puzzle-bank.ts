@@ -18,8 +18,8 @@ function list(...rows: string[]): Answer[] {
 
 /**
  * Lists that do not go out of date. Every list has exactly ten answers, in the order the prompt
- * describes. Append new puzzles at the end: the date picks by position, so inserting or removing
- * one changes which puzzle past and future dates show.
+ * describes. The date picks by position, so never insert or remove one in the middle. To add more,
+ * append them here and add a line to ROTATIONS, which keeps past dates as they were.
  */
 export const PUZZLES: Puzzle[] = [
   {
@@ -245,4 +245,207 @@ export const PUZZLES: Puzzle[] = [
     note: "Troilus and Cressida and Cymbeline are sometimes counted too, but not here.",
     answers: list("Titus Andronicus|Titus", "Romeo and Juliet", "Julius Caesar", "Hamlet", "Othello", "King Lear|Lear", "Macbeth", "Antony and Cleopatra|Anthony and Cleopatra", "Coriolanus", "Timon of Athens|Timon"),
   },
+  {
+    id: "two-word-states",
+    prompt: "The ten US states with two-word names",
+    answers: list("New Hampshire", "New Jersey", "New Mexico", "New York", "North Carolina", "North Dakota", "Rhode Island", "South Carolina", "South Dakota", "West Virginia"),
+  },
+  {
+    id: "star-wars",
+    prompt: "The first ten live-action Star Wars films shown in cinemas, in release order",
+    note: "The animated film The Clone Wars from 2008 is not counted.",
+    answers: list("A New Hope|Star Wars|Star Wars A New Hope|Episode IV", "The Empire Strikes Back|Empire|Episode V", "Return of the Jedi|Jedi|Episode VI", "The Phantom Menace|Episode I", "Attack of the Clones|Episode II", "Revenge of the Sith|Episode III", "The Force Awakens|Episode VII", "Rogue One", "The Last Jedi|Episode VIII", "Solo|Solo A Star Wars Story"),
+  },
+  {
+    id: "mohs",
+    prompt: "The ten minerals of the Mohs hardness scale, from softest to hardest",
+    answers: list("Talc", "Gypsum", "Calcite", "Fluorite", "Apatite", "Orthoclase feldspar|Orthoclase|Feldspar", "Quartz", "Topaz", "Corundum|Sapphire|Ruby", "Diamond"),
+  },
+  {
+    id: "world-cup-hosts",
+    prompt: "The hosts of the ten men's football World Cups from 1986 to 2022",
+    note: "Two countries shared the 2002 tournament. Naming either one counts.",
+    answers: list("Mexico", "Italy", "United States|USA|US|America", "France", "South Korea and Japan|Japan and South Korea|Korea and Japan|Japan|South Korea|Korea", "Germany", "South Africa", "Brazil", "Russia", "Qatar"),
+  },
+  {
+    id: "pokemon",
+    prompt: "The first ten Pokémon in the Pokédex",
+    answers: list("Bulbasaur", "Ivysaur", "Venusaur", "Charmander", "Charmeleon", "Charizard", "Squirtle", "Wartortle", "Blastoise", "Caterpie"),
+  },
+  {
+    id: "uk-prime-ministers",
+    prompt: "The ten people who became UK prime minister from 1964 to 2019",
+    answers: list("Harold Wilson|Wilson", "Edward Heath|Ted Heath|Heath", "James Callaghan|Jim Callaghan|Callaghan", "Margaret Thatcher|Thatcher", "John Major|Major", "Tony Blair|Blair", "Gordon Brown|Brown", "David Cameron|Cameron", "Theresa May|May", "Boris Johnson|Johnson"),
+  },
+  {
+    id: "poker-hands",
+    prompt: "The ten poker hands, from best to worst",
+    answers: list("Royal flush", "Straight flush", "Four of a kind|Quads", "Full house", "Flush", "Straight", "Three of a kind|Trips", "Two pair|Two pairs", "One pair|Pair|A pair", "High card"),
+  },
+  {
+    id: "ghibli",
+    prompt: "The first ten Studio Ghibli feature films, in release order",
+    note: "Nausicaä of the Valley of the Wind came out before the studio was founded.",
+    answers: list("Castle in the Sky|Laputa|Laputa Castle in the Sky", "Grave of the Fireflies", "My Neighbor Totoro|My Neighbour Totoro|Totoro", "Kiki's Delivery Service|Kiki", "Only Yesterday", "Porco Rosso", "Pom Poko", "Whisper of the Heart", "Princess Mononoke|Mononoke", "My Neighbors the Yamadas|My Neighbours the Yamadas|The Yamadas"),
+  },
+  {
+    id: "i-70",
+    prompt: "The ten US states crossed by Interstate 70",
+    note: "It runs from Cove Fort to Baltimore.",
+    answers: list("Utah", "Colorado", "Kansas", "Missouri", "Illinois", "Indiana", "Ohio", "West Virginia", "Pennsylvania", "Maryland"),
+  },
+  {
+    id: "best-picture-1990s",
+    prompt: "The ten Best Picture Oscar winners among films from 1990 to 1999",
+    answers: list("Dances with Wolves", "The Silence of the Lambs", "Unforgiven", "Schindler's List", "Forrest Gump", "Braveheart", "The English Patient", "Titanic", "Shakespeare in Love", "American Beauty"),
+  },
+  {
+    id: "plagues",
+    prompt: "The ten plagues of Egypt in the Book of Exodus",
+    answers: list("Water turned to blood|Blood|Nile turned to blood|Water to blood", "Frogs", "Lice|Gnats", "Flies|Wild animals", "Death of livestock|Livestock|Cattle|Pestilence", "Boils", "Hail", "Locusts", "Darkness", "Death of the firstborn|Firstborn|Death of firstborn|Killing of the firstborn"),
+  },
+  {
+    id: "coldplay",
+    prompt: "Coldplay's first ten studio albums, in release order",
+    answers: list("Parachutes", "A Rush of Blood to the Head", "X&Y|X and Y", "Viva la Vida|Viva la Vida or Death and All His Friends", "Mylo Xyloto", "Ghost Stories", "A Head Full of Dreams", "Everyday Life", "Music of the Spheres", "Moon Music"),
+  },
+  {
+    id: "capitals",
+    prompt: "The capitals of the ten largest countries in the world by area",
+    answers: list("Moscow", "Ottawa", "Beijing|Peking", "Washington, D.C.|Washington", "Brasília", "Canberra", "New Delhi|Delhi", "Buenos Aires", "Astana|Nur-Sultan", "Algiers"),
+  },
+  {
+    id: "baseball-positions",
+    prompt: "The ten positions in a baseball line-up today: nine fielders and one more",
+    answers: list("Pitcher", "Catcher", "First base|First baseman|1B", "Second base|Second baseman|2B", "Third base|Third baseman|3B", "Shortstop", "Left field|Left fielder", "Center field|Centre field|Center fielder", "Right field|Right fielder", "Designated hitter|DH"),
+  },
+  {
+    id: "tarantino",
+    prompt: "Quentin Tarantino's first ten feature films, in release order",
+    note: "Tarantino counts the two parts of Kill Bill as one film.",
+    answers: list("Reservoir Dogs", "Pulp Fiction", "Jackie Brown", "Kill Bill: Volume 1|Kill Bill 1|Kill Bill Vol 1|Kill Bill", "Kill Bill: Volume 2|Kill Bill 2|Kill Bill Vol 2", "Death Proof", "Inglourious Basterds|Inglorious Bastards", "Django Unchained|Django", "The Hateful Eight|Hateful 8", "Once Upon a Time in Hollywood"),
+  },
+  {
+    id: "elements-second",
+    prompt: "Elements 11 to 20 of the periodic table",
+    answers: list("Sodium", "Magnesium", "Aluminum|Aluminium", "Silicon", "Phosphorus", "Sulfur|Sulphur", "Chlorine", "Argon", "Potassium", "Calcium"),
+  },
+  {
+    id: "summer-hosts-early",
+    prompt: "The host cities of the ten Summer Olympics from 1936 to 1980",
+    note: "No Games were held in 1940 or 1944.",
+    answers: list("Berlin", "London", "Helsinki", "Melbourne", "Rome", "Tokyo", "Mexico City", "Munich", "Montreal", "Moscow"),
+  },
+  {
+    id: "vice-presidents",
+    prompt: "The ten US vice presidents who followed Gerald Ford, in order",
+    answers: list("Nelson Rockefeller|Rockefeller", "Walter Mondale|Mondale", "George H. W. Bush|Bush|George Bush|George HW Bush", "Dan Quayle|Quayle", "Al Gore|Gore", "Dick Cheney|Cheney", "Joe Biden|Biden", "Mike Pence|Pence", "Kamala Harris|Harris", "JD Vance|Vance"),
+  },
+  {
+    id: "si-prefixes",
+    prompt: "The ten metric prefixes for a thousand and above, from smallest to largest",
+    note: "The last two were added in 2022.",
+    answers: list("Kilo", "Mega", "Giga", "Tera", "Peta", "Exa", "Zetta", "Yotta", "Ronna", "Quetta"),
+  },
+  {
+    id: "doctors",
+    prompt: "The actors who played the first ten Doctors in Doctor Who, in order",
+    note: "John Hurt's War Doctor is not one of the numbered Doctors.",
+    answers: list("William Hartnell|Hartnell", "Patrick Troughton|Troughton", "Jon Pertwee|Pertwee", "Tom Baker", "Peter Davison|Davison", "Colin Baker", "Sylvester McCoy|McCoy", "Paul McGann|McGann", "Christopher Eccleston|Eccleston", "David Tennant|Tennant"),
+  },
+  {
+    id: "clouds",
+    prompt: "The ten basic types of cloud",
+    note: "High clouds start with cirro, and middle ones usually with alto.",
+    answers: list("Cirrus", "Cirrocumulus", "Cirrostratus", "Altocumulus", "Altostratus", "Nimbostratus", "Stratocumulus", "Stratus", "Cumulus", "Cumulonimbus"),
+  },
+  {
+    id: "pink-floyd",
+    prompt: "Pink Floyd's first ten studio albums, in release order",
+    answers: list("The Piper at the Gates of Dawn|Piper at the Gates of Dawn", "A Saucerful of Secrets", "More", "Ummagumma", "Atom Heart Mother", "Meddle", "Obscured by Clouds", "The Dark Side of the Moon", "Wish You Were Here", "Animals"),
+  },
+  {
+    id: "asean",
+    prompt: "The first ten member countries of ASEAN, in alphabetical order",
+    note: "Timor-Leste became the eleventh in 2025.",
+    answers: list("Brunei", "Cambodia", "Indonesia", "Laos", "Malaysia", "Myanmar|Burma", "Philippines", "Singapore", "Thailand", "Vietnam|Viet Nam"),
+  },
+  {
+    id: "presidents-lincoln",
+    prompt: "The ten US presidents who followed James Buchanan, in order",
+    note: "Grover Cleveland served twice, before and after Benjamin Harrison.",
+    answers: list("Abraham Lincoln|Lincoln", "Andrew Johnson|Johnson", "Ulysses S. Grant|Ulysses Grant|Grant", "Rutherford B. Hayes|Rutherford Hayes|Hayes", "James A. Garfield|James Garfield|Garfield", "Chester A. Arthur|Chester Arthur|Arthur", "Grover Cleveland|Cleveland", "Benjamin Harrison|Harrison", "William McKinley|McKinley", "Theodore Roosevelt|Teddy Roosevelt|Roosevelt"),
+  },
+  {
+    id: "best-picture-2000s",
+    prompt: "The ten Best Picture Oscar winners among films from 2000 to 2009",
+    answers: list("Gladiator", "A Beautiful Mind", "Chicago", "The Lord of the Rings: The Return of the King|The Return of the King|Lord of the Rings", "Million Dollar Baby", "Crash", "The Departed", "No Country for Old Men", "Slumdog Millionaire", "The Hurt Locker"),
+  },
+  {
+    id: "spanish-numbers",
+    prompt: "The Spanish words for the numbers one to ten",
+    answers: list("Uno", "Dos", "Tres", "Cuatro", "Cinco", "Seis", "Siete", "Ocho", "Nueve", "Diez"),
+  },
+  {
+    id: "bond-next",
+    prompt: "James Bond films 11 to 20 in the Eon Productions series, in release order",
+    note: "Roger Moore, Timothy Dalton and Pierce Brosnan share these ten.",
+    answers: list("Moonraker", "For Your Eyes Only", "Octopussy", "A View to a Kill", "The Living Daylights", "Licence to Kill|License to Kill", "GoldenEye", "Tomorrow Never Dies", "The World Is Not Enough", "Die Another Day"),
+  },
+  {
+    id: "popes",
+    prompt: "The ten popes from 1878 to 2013",
+    note: "John Paul I was pope for 33 days.",
+    answers: list("Leo XIII", "Pius X", "Benedict XV", "Pius XI", "Pius XII", "John XXIII", "Paul VI", "John Paul I", "John Paul II", "Benedict XVI"),
+  },
+  {
+    id: "android",
+    prompt: "The first ten Android versions named after sweet things, in alphabetical order",
+    answers: list("Cupcake", "Donut|Doughnut", "Eclair", "Froyo|Frozen yogurt", "Gingerbread", "Honeycomb", "Ice Cream Sandwich", "Jelly Bean", "KitKat", "Lollipop"),
+  },
+  {
+    id: "greek-letters-last",
+    prompt: "The last ten letters of the Greek alphabet",
+    answers: list("Omicron", "Pi", "Rho", "Sigma", "Tau", "Upsilon", "Phi", "Chi", "Psi", "Omega"),
+  },
+  {
+    id: "u2",
+    prompt: "U2's first ten studio albums, in release order",
+    answers: list("Boy", "October", "War", "The Unforgettable Fire", "The Joshua Tree", "Rattle and Hum", "Achtung Baby", "Zooropa", "Pop", "All That You Can't Leave Behind"),
+  },
+  {
+    id: "shakespeare-histories",
+    prompt: "The ten history plays by Shakespeare",
+    answers: list("King John", "Richard II", "Henry IV, Part 1|1 Henry IV", "Henry IV, Part 2|2 Henry IV", "Henry V", "Henry VI, Part 1|1 Henry VI", "Henry VI, Part 2|2 Henry VI", "Henry VI, Part 3|3 Henry VI", "Richard III", "Henry VIII"),
+  },
+  {
+    id: "big-ten",
+    prompt: "The ten members of the Big Ten Conference in the 1960s",
+    answers: list("Illinois", "Indiana", "Iowa", "Michigan", "Michigan State", "Minnesota", "Northwestern", "Ohio State", "Purdue", "Wisconsin"),
+  },
+  {
+    id: "star-trek",
+    prompt: "The first ten Star Trek films, in release order",
+    answers: list("Star Trek: The Motion Picture|The Motion Picture", "The Wrath of Khan|Wrath of Khan|Star Trek II", "The Search for Spock|Search for Spock|Star Trek III", "The Voyage Home|Voyage Home|Star Trek IV", "The Final Frontier|Final Frontier|Star Trek V", "The Undiscovered Country|Undiscovered Country|Star Trek VI", "Generations|Star Trek Generations", "First Contact|Star Trek First Contact", "Insurrection|Star Trek Insurrection", "Nemesis|Star Trek Nemesis"),
+  },
+  {
+    id: "new-testament",
+    prompt: "The first ten books of the New Testament",
+    answers: list("Matthew", "Mark", "Luke", "John", "Acts|Acts of the Apostles", "Romans", "1 Corinthians|First Corinthians", "2 Corinthians|Second Corinthians", "Galatians", "Ephesians"),
+  },
+  {
+    id: "primes",
+    prompt: "The first ten prime numbers",
+    note: "The number 1 does not count as prime.",
+    answers: list("2|Two", "3|Three", "5|Five", "7|Seven", "11|Eleven", "13|Thirteen", "17|Seventeen", "19|Nineteen", "23|Twenty three", "29|Twenty nine"),
+  },
+];
+
+/**
+ * From each date, the lists then in the bank are shown in turn, starting with the newest.
+ * Keep old lines: they decide what the archive shows.
+ */
+export const ROTATIONS = [
+  { from: "2026-12-28", size: 40, start: 15 },
+  { from: "2027-01-11", size: 76, start: 40 },
 ];

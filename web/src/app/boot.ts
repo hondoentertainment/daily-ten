@@ -1,18 +1,22 @@
 import { addDays, localToday, longDate, utcToday } from "../lib/dates";
 import { puzzleForDate } from "../lib/game";
 import { escapeHtml } from "../lib/html";
-import { computeStats, loadProgress } from "../lib/progress";
+import { dayUrl, listUrl, parseGameLink, puzzleFromList, type GameLink } from "../lib/custom-list";
+import { computeStats, dailyStore, loadProgress } from "../lib/progress";
 import type { Puzzle } from "../lib/puzzle-bank";
 import "../style.css";
+import { sharedStore } from "../lib/saved-lists";
+import { mountCreate } from "./create-view";
 import { mountGame } from "./play-view";
 import { fetchServerPuzzle, hasServer, mountAccount, mountLeaderboard, submitScore } from "./server";
 
-type Tab = "play" | "archive" | "stats" | "leaderboard" | "account";
+type Tab = "play" | "create" | "archive" | "stats" | "leaderboard" | "account";
 
 const ARCHIVE_DAYS = 14;
 
 const TABS: { id: Tab; label: string }[] = [
   { id: "play", label: "Today" },
+  { id: "create", label: "Make a list" },
   { id: "archive", label: "Archive" },
   { id: "stats", label: "Stats" },
   ...(hasServer
@@ -45,6 +49,7 @@ export async function boot(): Promise<void> {
   };
   const panel = (id: Tab) => root.querySelector<HTMLElement>(`#panel-${id}`)!;
 
+  /** The date in the first tab, or "link" while it shows a game opened from a link. */
   let shownDate = "";
 
   async function drawToday(): Promise<void> {
@@ -66,8 +71,63 @@ export async function boot(): Promise<void> {
     date: string,
     onTheDay: boolean,
     submit?: (answers: string[]) => Promise<string>,
+    beat: number | null = null,
   ): void {
-    mountGame(mount, { puzzle, date, onTheDay, announce, submit });
+    mountGame(mount, {
+      puzzle,
+      store: dailyStore(date),
+      label: date,
+      // A server puzzle is not in the built-in rotation, so its link just opens today's list.
+      link: (found) => (submit || hasServer ? `${location.origin}/` : dayUrl(location.origin, date, found)),
+      beat,
+      onTheDay,
+      announce,
+      submit,
+    });
+  }
+
+  /** Opens a list or a challenge from the address bar. Returns false when there is none to open. */
+  function openLink(link: GameLink | null): boolean {
+    if (!link) return false;
+    const today = currentDate();
+    const isToday = link.kind === "day" && link.date === today;
+    shownDate = "link";
+    const el = panel("play");
+    const back = `<button type="button" class="btn btn-secondary" data-back>Go to today’s list</button>`;
+    const closed = link.kind === "broken"
+      ? "This link is incomplete. Ask your friend to send it again."
+      : link.kind === "day" && link.date > today
+      ? "This list has not opened where you are yet. Try the link again tomorrow."
+      : link.kind === "day" && hasServer
+      ? "This challenge is no longer available."
+      : "";
+    const beat = link.kind === "broken" ? null : link.beat;
+    const title = link.kind === "day" ? longDate(link.date) : "A list from a friend";
+    el.innerHTML = closed
+      ? `<h2 class="page-title">Daily Tens link</h2><p>${closed}</p>${back}`
+      : `${isToday ? "" : back}
+        <h2 class="page-title">${title}</h2>
+        ${beat === null ? "" : `<p class="challenge">Your friend found ${beat}. Can you beat that?</p>`}
+        ${link.kind === "list" ? `<p class="muted">Made by ${escapeHtml(link.list.by || "a player")}, not by Daily Tens.</p>` : ""}
+        <div data-game></div>`;
+    el.querySelector("[data-back]")?.addEventListener("click", () => show("play"));
+    const mount = el.querySelector<HTMLElement>("[data-game]");
+    if (!mount) return true;
+    if (link.kind === "day") {
+      playInto(mount, puzzleForDate(link.date), link.date, isToday, undefined, beat);
+    } else if (link.kind === "list") {
+      const puzzle = puzzleFromList(link.list);
+      mountGame(mount, {
+        puzzle,
+        store: sharedStore(puzzle.id),
+        label: `“${link.list.title}”`,
+        link: (found) => listUrl(location.origin, link.code, found),
+        beat,
+        onTheDay: false,
+        announce,
+      });
+    }
+    return true;
   }
 
   function drawArchive(): void {
@@ -128,7 +188,17 @@ export async function boot(): Promise<void> {
       if (selected && focus) button.focus();
       panel(t.id).hidden = !selected;
     }
-    if (tab === "play") void drawToday();
+    if (tab === "play" && !openLink(parseGameLink(linkHash))) void drawToday();
+    linkHash = "";
+    if (tab === "play" && shownDate !== "link" && location.hash) history.replaceState(null, "", location.pathname);
+    if (tab === "create" && !panel("create").innerHTML) {
+      mountCreate(panel("create"), {
+        announce,
+        play: (code) => {
+          location.hash = `list=${code}`;
+        },
+      });
+    }
     if (tab === "archive") drawArchive();
     if (tab === "stats") drawStats();
     if (tab === "leaderboard") void mountLeaderboardPanel();
@@ -154,9 +224,18 @@ export async function boot(): Promise<void> {
 
   // A tab left open overnight picks up the new list when the player returns.
   document.addEventListener("visibilitychange", () => {
-    if (!document.hidden && !panel("play").hidden && currentDate() !== shownDate) {
+    if (!document.hidden && !panel("play").hidden && shownDate !== "link" && currentDate() !== shownDate) {
       void drawToday();
     }
+  });
+
+  /** Set when the address bar holds a game that has not been opened yet. */
+  let linkHash = location.hash;
+  window.addEventListener("hashchange", () => {
+    if (!parseGameLink(location.hash)) return;
+    linkHash = location.hash;
+    show("play");
+    window.scrollTo(0, 0);
   });
 
   show("play");

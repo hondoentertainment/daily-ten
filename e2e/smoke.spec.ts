@@ -19,7 +19,7 @@ test.describe("Without a server", () => {
   test("today's list can be finished, is remembered, and counts in stats", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1, name: "Daily Tens" })).toBeVisible();
-    await expect(page.getByRole("tab")).toHaveText(["Today", "Archive", "Stats"]);
+    await expect(page.getByRole("tab")).toHaveText(["Today", "Make a list", "Archive", "Stats"]);
     const names = await answersOnPage(page);
     // Backwards, because order must not matter.
     for (const name of [...names].reverse()) await guess(page, name.toLowerCase());
@@ -61,6 +61,61 @@ test.describe("Without a server", () => {
     await expect(page.locator(".archive-row strong").first()).toHaveText("0 of 10");
     await page.getByRole("tab", { name: "Stats" }).click();
     await expect(page.getByText("your stats will appear here")).toBeVisible();
+  });
+
+  test("a player makes a list and a friend plays it from the link", async ({ page, browser }) => {
+    await page.goto("/");
+    await page.getByRole("tab", { name: "Make a list" }).click();
+    await page.getByLabel("Question or title").fill("<b>Our pets</b>");
+    await page.getByLabel(/Answers, one on each line/).fill("Miso / The cat\nRex");
+    await page.getByRole("button", { name: "Make the link" }).click();
+    await expect(page.getByRole("alert")).toHaveText("Add at least 3 answers, one on each line.");
+    await page.getByLabel(/Answers, one on each line/).fill("Miso / The cat\nRex\nTom");
+    await page.getByLabel("Your name (optional)").fill("Zoë");
+    await page.getByRole("button", { name: "Make the link" }).click();
+    await page.locator(".made").getByRole("button", { name: "Play" }).click();
+    await expect(page.locator(".prompt")).toHaveText("<b>Our pets</b>");
+    const link = page.url();
+
+    const friend = await (await browser.newContext()).newPage();
+    await friend.goto(`${link}&beat=2`);
+    await expect(friend.getByText("Made by Zoë, not by Daily Tens.")).toBeVisible();
+    await expect(friend.getByText("Your friend found 2.")).toBeVisible();
+    for (const name of ["cat", "rex", "tom"]) await guess(friend, name);
+    await expect(friend.getByText("You win, 3 to 2.")).toBeVisible();
+    await friend.reload();
+    await expect(friend.getByText("You win, 3 to 2.")).toBeVisible();
+    // A friend's list must not touch the daily game.
+    await friend.getByRole("button", { name: "Go to today’s list" }).click();
+    await expect(friend.locator(".slot.open")).toHaveCount(10);
+    expect(new URL(friend.url()).hash).toBe("");
+    await friend.getByRole("tab", { name: "Stats" }).click();
+    await expect(friend.getByText("your stats will appear here")).toBeVisible();
+  });
+
+  test("finishing today's list shares a challenge that opens the same list", async ({ page, context }) => {
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.goto("/");
+    const names = await answersOnPage(page);
+    const prompt = await page.locator(".prompt").textContent();
+    await guess(page, names[0]!);
+    await page.getByRole("button", { name: "Show answers" }).click();
+    await page.getByRole("button", { name: "Challenge a friend" }).click();
+    await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
+    const text = await page.evaluate(() => navigator.clipboard.readText());
+    const link = text.split("\n").pop()!;
+    expect(link).toMatch(/#day=\d{4}-\d\d-\d\d&beat=1$/);
+
+    await page.evaluate(() => localStorage.clear());
+    await page.goto("about:blank");
+    await page.goto(link);
+    await expect(page.getByText("Your friend found 1.")).toBeVisible();
+    await expect(page.locator(".prompt")).toHaveText(prompt!);
+    await page.goto("about:blank");
+    await page.goto("/#list=broken");
+    await expect(page.getByText("This link is incomplete")).toBeVisible();
+    await page.getByRole("tab", { name: "Today" }).click();
+    await expect(page.locator(".slot")).toHaveCount(10);
   });
 
   test("fits a phone and works offline after one visit", async ({ page, context }) => {
